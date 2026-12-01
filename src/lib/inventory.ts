@@ -1,5 +1,6 @@
 export interface DependenciaRaw {
   articuloId: string;
+  nombreReferencia?: string;
   cantidad: number;
 }
 
@@ -57,6 +58,7 @@ export interface ArticuloAnalizado {
   costoIncompleto: boolean;
   dependencias: DependenciaRaw[];
   dependenciasFaltantes: string[];
+  dependenciasFaltantesLabels: string[];
   tieneCiclo: boolean;
   rutaCiclo: string[];
   compatibilidades: string[];
@@ -97,6 +99,14 @@ export function analizarInventario(data: InventarioRaw): ResumenInventario {
   const mapa = new Map<string, ArticuloRaw>();
   for (const art of data.articulos) {
     mapa.set(art.id, art);
+  }
+
+  // Mapa de nombres de referencia declarados en dependencias (para insumos inexistentes)
+  const nombresReferencia = new Map<string, string>();
+  for (const art of data.articulos) {
+    for (const dep of art.dependencias ?? []) {
+      if (dep.nombreReferencia) nombresReferencia.set(dep.articuloId, dep.nombreReferencia);
+    }
   }
 
   // Grafo inverso: insumoId -> lista de IDs que dependen directamente de él
@@ -255,11 +265,16 @@ export function analizarInventario(data: InventarioRaw): ResumenInventario {
       });
     }
 
-    if (evalRes.faltantes.size > 0) {
+    const faltantesIds = [...evalRes.faltantes];
+    const faltantesLabels = faltantesIds.map((fid) =>
+      nombresReferencia.has(fid) ? `${nombresReferencia.get(fid)} (no registrado)` : `insumo sin registrar (${fid})`
+    );
+
+    if (faltantesIds.length > 0) {
       alertas.push({
         tipo: 'dependencia_faltante',
         severidad: 'critica',
-        mensaje: `Dependencia(s) inexistente(s): ${[...evalRes.faltantes].join(', ')}.`,
+        mensaje: `Le falta ${faltantesLabels.join(', ')}.`,
       });
     }
 
@@ -323,7 +338,8 @@ export function analizarInventario(data: InventarioRaw): ResumenInventario {
       costoTotal: evalRes.costo,
       costoIncompleto: evalRes.costoIncompleto,
       dependencias: deps,
-      dependenciasFaltantes: [...evalRes.faltantes],
+      dependenciasFaltantes: faltantesIds,
+      dependenciasFaltantesLabels: faltantesLabels,
       tieneCiclo: evalRes.tieneCiclo,
       rutaCiclo: evalRes.rutaCiclo,
       compatibilidades: art.compatibilidades ?? [],

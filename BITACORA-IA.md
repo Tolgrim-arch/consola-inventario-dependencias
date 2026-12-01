@@ -117,3 +117,7 @@ Se ejecutó `npm test` (7/7 pruebas aprobadas) validando:
 - **Protección contra ciclos con seguimiento de ruta (`nuevaRuta.includes()`):** Evita `Maximum call stack size exceeded` y entrega la ruta exacta del ciclo al usuario.
 - **Grafo inverso + BFS para impacto en cadena:** Permite saber en tiempo real qué combos se bloquean cuando falta un insumo base.
 - **UX accesible en PC y móvil:** Paleta pastel cálida de cafetería, tipografía `Plus Jakarta Sans`, nombres humanos en alertas críticas y tooltips adaptados a `pointerType === 'mouse'` vs. táctil.
+
+### Interacción 21 (Lenguaje Natural en Dependencias Inexistentes)
+- **Solicitud del estudiante:** El estudiante pidió reemplazar los mensajes tipo `falta código INS-999` por lenguaje natural humano indicando qué ingrediente falta (ej. *Polvo de Té Matcha*).
+- **Resultado:** Se añadió el campo opcional `nombreReferencia` en dependencias y `dependenciasFaltantesLabels` en `src/lib/inventory.ts`, mostrando en alertas y drawer *"le falta Polvo de Té Matcha (no registrado)"* con respaldo legible si el insumo no tiene nombre declarado.

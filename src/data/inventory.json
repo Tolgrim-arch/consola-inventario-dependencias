@@ -181,7 +181,7 @@
       "stockMinimo": 4,
       "estadoDeclarado": "disponible",
       "dependencias": [
-        { "articuloId": "INS-999", "cantidad": 1 },
+        { "articuloId": "INS-999", "nombreReferencia": "Polvo de Té Matcha", "cantidad": 1 },
         { "articuloId": "INS-002", "cantidad": 1 },
         { "articuloId": "EMP-001", "cantidad": 1 }
       ],
