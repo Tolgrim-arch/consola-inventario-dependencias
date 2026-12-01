@@ -2,7 +2,9 @@
 
 Aplicación web administrativa desarrollada con **Astro** y **Tailwind CSS v4.3** para analizar el inventario de una **Cafetería & Pastelería** (24 artículos en CLP), detectar anomalías críticas y evaluar el impacto en cadena de insumos sobre kits y combos.
 
-**Demo en vivo (GitHub Pages):** https://tolgrim-arch.github.io/consola-inventario-dependencias/
+**Demo en vivo (GitHub Pages):**
+
+[![Ver Consola en Vivo](https://img.shields.io/badge/Ver_Consola_en_Vivo-Abrir_P%C3%A1gina_Web-5C3D2E?style=for-the-badge&logo=astro&logoColor=white)](https://tolgrim-arch.github.io/consola-inventario-dependencias/)
 
 ## Requisitos
 - Node.js 22+
