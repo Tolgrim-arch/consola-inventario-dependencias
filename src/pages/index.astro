@@ -60,7 +60,7 @@ const formatCLP = (n: number) =>
               implicacion="Incluye registros incompletos que requieren completar ficha técnica para evitar errores de cálculo."
             />
           </div>
-          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
         </div>
         <p class="mt-2 text-2xl font-bold text-[#2D1B12]">{resumen.totalArticulos}</p>
         <p class="text-xs text-[#7C5A46]">{resumen.registrosIncompletos} incompletos</p>
@@ -77,7 +77,7 @@ const formatCLP = (n: number) =>
               implicacion="Listos para venta y producción inmediata sin riesgo operativo."
             />
           </div>
-          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
         </div>
         <p class="mt-2 text-2xl font-bold text-emerald-900">{resumen.disponibles}</p>
         <p class="text-xs text-emerald-700">Operativos</p>
@@ -94,7 +94,7 @@ const formatCLP = (n: number) =>
               implicacion="Riesgo próximo de quiebre de stock; conviene emitir orden de compra antes de que bloquee combos."
             />
           </div>
-          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
         </div>
         <p class="mt-2 text-2xl font-bold text-amber-900">{resumen.stockBajo}</p>
         <p class="text-xs text-amber-700">Bajo mínimo</p>
@@ -111,7 +111,7 @@ const formatCLP = (n: number) =>
               implicacion="Detiene ventas directas y propaga bloqueos hacia todos los kits que dependan de estos insumos."
             />
           </div>
-          <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+          <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
         </div>
         <p class="mt-2 text-2xl font-bold text-red-900">{resumen.sinStock + resumen.invalidos}</p>
         <p class="text-xs text-red-700">{resumen.sinStock} sin stock · {resumen.invalidos} inv.</p>
@@ -128,7 +128,7 @@ const formatCLP = (n: number) =>
               implicacion="Pérdida directa de ventas en combos aunque el kit figure con stock propio; revisar detalle urgente."
             />
           </div>
-          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         </div>
         <p class="mt-2 text-2xl font-bold text-orange-900">{resumen.bloqueados}</p>
         <p class="text-xs text-orange-700">{resumen.conCiclos} ciclos · {resumen.conDependenciasFaltantes} falt.</p>
@@ -145,7 +145,7 @@ const formatCLP = (n: number) =>
               implicacion="Permite conocer el capital real inmovilizado sin distorsiones por registros corruptos o incompletos."
             />
           </div>
-          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
         </div>
         <p class="mt-2 truncate text-lg font-bold text-[#2D1B12]" title={formatCLP(resumen.valorTotalInventario)}>
           {formatCLP(resumen.valorTotalInventario)}
@@ -351,6 +351,18 @@ const formatCLP = (n: number) =>
     const formatCLP = (n: number) =>
       new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 }).format(n);
 
+    const iconosCategoria: Record<string, string> = {
+      Insumos: `<svg class="h-4 w-4 shrink-0 text-[#8B5E3C]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22c4-4 7-7.5 7-12a7 7 0 1 0-14 0c0 4.5 3 8 7 12Z"/><circle cx="12" cy="10" r="2.5"/></svg>`,
+      Bebidas: `<svg class="h-4 w-4 shrink-0 text-[#A46434]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M4 8h13v8a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4V8Z"/><path d="M7 3v2M11 3v2M15 3v2"/></svg>`,
+      'Pastelería': `<svg class="h-4 w-4 shrink-0 text-[#C06C52]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 13h16v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-5Z"/><path d="M4 13a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4"/><path d="M12 5a2 2 0 1 0 0 4"/></svg>`,
+      Empaques: `<svg class="h-4 w-4 shrink-0 text-[#7C6A5A]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l1 12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>`,
+      'Kits y Combos': `<svg class="h-4 w-4 shrink-0 text-[#B45309]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1.5"/><path d="M12 8v13"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg>`,
+    };
+
+    const iconoCat = (cat: string) =>
+      iconosCategoria[cat] ||
+      `<svg class="h-4 w-4 shrink-0 text-[#7C5A46]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/></svg>`;
+
     const estadoBadge: Record<string, { label: string; cls: string }> = {
       disponible: { label: 'Disponible', cls: 'bg-emerald-100 text-emerald-900 border-emerald-200' },
       stock_bajo: { label: 'Stock bajo', cls: 'bg-amber-100 text-amber-900 border-amber-200' },
@@ -446,11 +458,13 @@ const formatCLP = (n: number) =>
                   </div>
                   <p class="mt-1 font-semibold leading-snug text-[#2D1B12] line-clamp-2 sm:line-clamp-1">${escapeHtml(a.nombre)}</p>
                   <p class="hidden text-xs text-[#7C5A46] line-clamp-1 sm:block">${escapeHtml(a.descripcion)}</p>
-                  <p class="mt-0.5 text-[11px] text-[#7C5A46] md:hidden">
-                    ${escapeHtml(a.categoria)} · Stock: <strong class="${a.stockDisponible === null || a.stockDisponible <= 0 ? 'text-red-700' : 'text-[#2D1B12]'}">${a.stockDisponible ?? 'N/A'}</strong>/${a.stockMinimo}
+                  <p class="mt-0.5 flex items-center gap-1 text-[11px] text-[#7C5A46] md:hidden">
+                    ${iconoCat(a.categoria)} <span>${escapeHtml(a.categoria)} · Stock: <strong class="${a.stockDisponible === null || a.stockDisponible <= 0 ? 'text-red-700' : 'text-[#2D1B12]'}">${a.stockDisponible ?? 'N/A'}</strong>/${a.stockMinimo}</span>
                   </p>
                 </td>
-                <td class="hidden whitespace-nowrap px-4 py-3 text-xs text-[#5C3D2B] md:table-cell">${escapeHtml(a.categoria)}</td>
+                <td class="hidden whitespace-nowrap px-4 py-3 text-xs text-[#5C3D2B] md:table-cell">
+                  <span class="inline-flex items-center gap-1.5">${iconoCat(a.categoria)}<span>${escapeHtml(a.categoria)}</span></span>
+                </td>
                 <td class="whitespace-nowrap px-2 py-3 sm:px-4">
                   <span class="inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold sm:px-2.5 sm:text-xs ${b.cls}">${b.label}</span>
                 </td>
@@ -496,9 +510,9 @@ const formatCLP = (n: number) =>
                   <p class="mt-1 text-xs text-[#7C5A46] line-clamp-2">${escapeHtml(a.descripcion)}</p>
                 </div>
                 <div class="mt-4 space-y-2 border-t border-[#F2E8DC] pt-3 text-xs">
-                  <div class="flex justify-between">
+                  <div class="flex items-center justify-between">
                     <span class="text-[#7C5A46]">Categoría:</span>
-                    <span class="font-medium text-[#2D1B12]">${escapeHtml(a.categoria)}</span>
+                    <span class="inline-flex items-center gap-1 font-medium text-[#2D1B12]">${iconoCat(a.categoria)}${escapeHtml(a.categoria)}</span>
                   </div>
                   <div class="flex justify-between">
                     <span class="text-[#7C5A46]">Stock / Mínimo:</span>

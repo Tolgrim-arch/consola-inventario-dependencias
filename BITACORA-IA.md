@@ -125,3 +125,7 @@ Se ejecutó `npm test` (7/7 pruebas aprobadas) validando:
 ### Interacción 22 (Panel de Posibles Soluciones en Detalle)
 - **Solicitud del estudiante:** El estudiante pidió que el panel lateral de detalle explique claramente qué falla o falta en lenguaje humano e incorpore una sección de **Posibles soluciones** para guiar al usuario paso a paso sin tener que revisar todos los artículos uno por uno.
 - **Resultado:** Se agregó `solucionesSugeridas` en `src/lib/inventory.ts` (generadas dinámicamente según ciclos, insumos faltantes, stock bajo/agotado, datos inválidos o registros incompletos) y se renderizó la sección **Posibles soluciones** junto con mensajes de alerta en nombres humanos dentro del drawer en `src/pages/index.astro`.
+
+### Interacción 23 (Iconografía SVG Redondeada y por Categoría)
+- **Solicitud del estudiante:** El estudiante solicitó suavizar y redondear los SVGs de la página e incorporar iconos SVG específicos para cada categoría en la tabla y tarjetas.
+- **Resultado:** Se aplicó `stroke-linecap="round"` y `stroke-linejoin="round"` a los iconos KPI y se agregaron iconos SVG temáticos para `Insumos`, `Bebidas`, `Pastelería`, `Empaques` y `Kits y Combos` en tabla (PC y móvil) y tarjetas.
