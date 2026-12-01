@@ -121,3 +121,7 @@ Se ejecutó `npm test` (7/7 pruebas aprobadas) validando:
 ### Interacción 21 (Lenguaje Natural en Dependencias Inexistentes)
 - **Solicitud del estudiante:** El estudiante pidió reemplazar los mensajes tipo `falta código INS-999` por lenguaje natural humano indicando qué ingrediente falta (ej. *Polvo de Té Matcha*).
 - **Resultado:** Se añadió el campo opcional `nombreReferencia` en dependencias y `dependenciasFaltantesLabels` en `src/lib/inventory.ts`, mostrando en alertas y drawer *"le falta Polvo de Té Matcha (no registrado)"* con respaldo legible si el insumo no tiene nombre declarado.
+
+### Interacción 22 (Panel de Posibles Soluciones en Detalle)
+- **Solicitud del estudiante:** El estudiante pidió que el panel lateral de detalle explique claramente qué falla o falta en lenguaje humano e incorpore una sección de **Posibles soluciones** para guiar al usuario paso a paso sin tener que revisar todos los artículos uno por uno.
+- **Resultado:** Se agregó `solucionesSugeridas` en `src/lib/inventory.ts` (generadas dinámicamente según ciclos, insumos faltantes, stock bajo/agotado, datos inválidos o registros incompletos) y se renderizó la sección **Posibles soluciones** junto con mensajes de alerta en nombres humanos dentro del drawer en `src/pages/index.astro`.

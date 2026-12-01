@@ -567,6 +567,13 @@ const formatCLP = (n: number) =>
               })
               .join('')}</div>`;
 
+      const solucionesHtml =
+        a.solucionesSugeridas.length === 0
+          ? '<p class="text-xs text-emerald-800">Todo en orden. No requiere acciones correctivas.</p>'
+          : `<ol class="list-decimal space-y-1.5 pl-4 text-xs text-emerald-950">${a.solucionesSugeridas
+              .map((s: string) => `<li class="leading-relaxed">${escapeHtml(s)}</li>`)
+              .join('')}</ol>`;
+
       drawerContenido.innerHTML = `
         <section class="space-y-3 rounded-xl border border-[#E6D7C3] bg-white p-4">
           <div class="flex items-center justify-between">
@@ -583,8 +590,13 @@ const formatCLP = (n: number) =>
         </section>
 
         <section class="space-y-2">
-          <h3 class="text-xs font-bold uppercase tracking-wide text-[#5C3D2B]">Alertas detectadas (${a.alertas.length})</h3>
+          <h3 class="text-xs font-bold uppercase tracking-wide text-[#5C3D2B]">Qué falla o falta (${a.alertas.length})</h3>
           ${alertasHtml}
+        </section>
+
+        <section class="space-y-2 rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5">
+          <h3 class="text-xs font-bold uppercase tracking-wide text-emerald-900">Posibles soluciones</h3>
+          ${solucionesHtml}
         </section>
 
         <section class="space-y-2">

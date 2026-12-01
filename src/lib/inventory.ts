@@ -65,6 +65,7 @@ export interface ArticuloAnalizado {
   afectadosDirectos: string[];
   afectadosTransitivos: string[];
   alertas: Alerta[];
+  solucionesSugeridas: string[];
   registroIncompleto: boolean;
 }
 
@@ -279,10 +280,11 @@ export function analizarInventario(data: InventarioRaw): ResumenInventario {
     }
 
     if (evalRes.tieneCiclo) {
+      const rutaNombres = evalRes.rutaCiclo.map((cid) => mapa.get(cid)?.nombre || cid);
       alertas.push({
         tipo: 'dependencia_circular',
         severidad: 'critica',
-        mensaje: `Dependencia circular detectada: ${evalRes.rutaCiclo.join(' → ')}.`,
+        mensaje: `Bucle entre combos: ${rutaNombres.join(' → ')}.`,
       });
     }
 
@@ -322,6 +324,53 @@ export function analizarInventario(data: InventarioRaw): ResumenInventario {
     const afectadosDirectos = [...(dependientesDirectos.get(art.id) ?? [])];
     const afectadosTransitivos = obtenerAfectadosTransitivos(art.id);
 
+    // Generar posibles soluciones accionables en lenguaje humano
+    const solucionesSugeridas: string[] = [];
+    if (evalRes.tieneCiclo) {
+      const rutaNombres = evalRes.rutaCiclo.map((cid) => mapa.get(cid)?.nombre || cid);
+      solucionesSugeridas.push(
+        `Romper el bucle eliminando la referencia cruzada entre ${rutaNombres[0]} y ${rutaNombres[1] || rutaNombres[0]} en la receta del combo.`
+      );
+    }
+    if (faltantesLabels.length > 0) {
+      solucionesSugeridas.push(
+        `Registrar en el catálogo ${faltantesLabels.join(', ')} o reemplazarlo por un insumo existente.`
+      );
+    }
+    if (estadoStock === 'invalido') {
+      solucionesSugeridas.push(
+        `Corregir el stock de "${art.nombre}" en el sistema (no puede ser negativo ni vacío).`
+      );
+    } else if (estadoStock === 'sin_stock') {
+      solucionesSugeridas.push(
+        afectadosTransitivos.length > 0
+          ? `Reponer "${art.nombre}" con prioridad: desbloqueará ${afectadosTransitivos.length} producto(s)/combo(s) afectados.`
+          : `Reponer stock de "${art.nombre}" para volver a habilitar su venta.`
+      );
+    } else if (estadoStock === 'stock_bajo') {
+      solucionesSugeridas.push(
+        `Emitir orden de compra para llevar "${art.nombre}" por encima de su mínimo (${stockMinimo} unidades).`
+      );
+    }
+    if (art.tipo === 'individual' && (!esNumeroValido(art.costoUnitario) || art.costoUnitario < 0)) {
+      solucionesSugeridas.push(`Ingresar un costo unitario válido (en CLP) para "${art.nombre}".`);
+    }
+    if (bloqueadoPorInsumo && !evalRes.tieneCiclo && faltantesLabels.length === 0) {
+      solucionesSugeridas.push(
+        `Revisar y reponer los insumos agotados o con error listados abajo para reactivar "${art.nombre}".`
+      );
+    }
+    if (registroIncompleto) {
+      solucionesSugeridas.push(
+        `Completar los datos faltantes de la ficha (descripción y/o stock mínimo recomendado).`
+      );
+    }
+    if (art.estadoDeclarado && art.estadoDeclarado !== estadoStock) {
+      solucionesSugeridas.push(
+        `Sincronizar el estado manual ("${art.estadoDeclarado}") con el estado real calculado ("${estadoStock}").`
+      );
+    }
+
     return {
       raw: art,
       id: art.id,
@@ -346,6 +395,7 @@ export function analizarInventario(data: InventarioRaw): ResumenInventario {
       afectadosDirectos,
       afectadosTransitivos,
       alertas,
+      solucionesSugeridas,
       registroIncompleto,
     };
   });
