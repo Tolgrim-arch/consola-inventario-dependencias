@@ -129,3 +129,7 @@ Se ejecutó `npm test` (7/7 pruebas aprobadas) validando:
 ### Interacción 23 (Iconografía SVG Redondeada y por Categoría)
 - **Solicitud del estudiante:** El estudiante solicitó suavizar y redondear los SVGs de la página e incorporar iconos SVG específicos para cada categoría en la tabla y tarjetas.
 - **Resultado:** Se aplicó `stroke-linecap="round"` y `stroke-linejoin="round"` a los iconos KPI y se agregaron iconos SVG temáticos para `Insumos`, `Bebidas`, `Pastelería`, `Empaques` y `Kits y Combos` en tabla (PC y móvil) y tarjetas.
+
+### Interacción 24 (Despliegue en GitHub Pages)
+- **Solicitud del estudiante:** El estudiante solicitó publicar el proyecto en GitHub Pages para que la consola pueda visualizarse directamente en línea.
+- **Resultado:** Se configuró `site` y `base` en `astro.config.mjs`, se creó `.github/workflows/deploy.yml` para despliegue automático con GitHub Actions y se agregó el enlace en vivo al `README.md`.
