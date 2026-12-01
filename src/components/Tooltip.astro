@@ -1,0 +1,147 @@
+---
+interface Props {
+  titulo: string;
+  estadoActual: string;
+  significado: string;
+  implicacion: string;
+}
+
+const { titulo, estadoActual, significado, implicacion } = Astro.props;
+const idUnico = `tip-${Math.random().toString(36).slice(2, 9)}`;
+---
+
+<div class="tooltip-wrapper relative inline-flex items-center" data-tooltip-wrapper>
+  <button
+    type="button"
+    class="tooltip-trigger inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full text-current/70 transition hover:bg-black/10 hover:text-current focus:outline-none focus:ring-2 focus:ring-amber-600/50"
+    aria-label={`Información sobre ${titulo}`}
+    aria-describedby={idUnico}
+    aria-expanded="false"
+    data-tooltip-trigger
+  >
+    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" />
+      <line x1="12" y1="16" x2="12" y2="12" />
+      <line x1="12" y1="8" x2="12.01" y2="8" />
+    </svg>
+  </button>
+
+  <div
+    id={idUnico}
+    role="tooltip"
+    data-tooltip-bubble
+    class="tooltip-bubble pointer-events-none absolute top-full left-1/2 z-50 mt-2.5 w-60 -translate-x-1/2 scale-95 rounded-xl border border-amber-500/40 bg-[#3B2417] p-3 text-left text-xs text-[#FAF6F0] opacity-0 shadow-xl transition-all duration-150 sm:w-64"
+  >
+    <!-- Colita de bocadillo visible en móvil y escritorio -->
+    <span
+      aria-hidden="true"
+      class="absolute -top-1.5 left-1/2 h-2.5 w-2.5 -translate-x-1/2 rotate-45 border-t border-l border-amber-500/40 bg-[#3B2417]"
+    />
+    <div class="flex items-start justify-between gap-2">
+      <p class="font-bold text-amber-300">{titulo}</p>
+      <button
+        type="button"
+        data-tooltip-close
+        aria-label="Cerrar ayuda"
+        class="inline-flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded text-amber-200/80 hover:bg-white/10 hover:text-white sm:hidden"
+      >
+        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <p class="mt-1.5 rounded-md bg-white/10 px-2 py-1 font-semibold text-amber-100">{estadoActual}</p>
+    <p class="mt-1.5 leading-relaxed text-[#FAF6F0]/95">{significado}</p>
+    <p class="mt-1.5 border-t border-amber-200/20 pt-1.5 leading-relaxed text-amber-100/90">
+      <strong class="text-amber-300">Impacto:</strong> {implicacion}
+    </p>
+  </div>
+</div>
+
+<script>
+  if (!(window as any).__tooltipsInit) {
+    (window as any).__tooltipsInit = true;
+    const HOVER_DELAY = 850;
+    const timers = new WeakMap<Element, number>();
+
+    function ajustarPosicionEnPantalla(bubble: HTMLElement) {
+      bubble.style.transform = '';
+      const rect = bubble.getBoundingClientRect();
+      const margen = 20;
+      const anchoUtil = document.documentElement.clientWidth;
+      if (rect.left < margen) {
+        bubble.style.transform = `translateX(${margen - rect.left}px)`;
+      } else if (rect.right > anchoUtil - margen) {
+        bubble.style.transform = `translateX(${anchoUtil - margen - rect.right}px)`;
+      }
+    }
+
+    function cerrar(wrapper: Element) {
+      const bubble = wrapper.querySelector('[data-tooltip-bubble]') as HTMLElement | null;
+      const trigger = wrapper.querySelector('[data-tooltip-trigger]');
+      bubble?.classList.remove('opacity-100', 'scale-100', 'pointer-events-auto');
+      bubble?.classList.add('opacity-0', 'scale-95', 'pointer-events-none');
+      trigger?.setAttribute('aria-expanded', 'false');
+      wrapper.removeAttribute('data-open');
+    }
+
+    function cerrarTodos(excepto?: Element) {
+      document.querySelectorAll('[data-tooltip-wrapper]').forEach((w) => {
+        if (w !== excepto) cerrar(w);
+      });
+    }
+
+    function abrir(wrapper: Element) {
+      cerrarTodos(wrapper);
+      const bubble = wrapper.querySelector('[data-tooltip-bubble]') as HTMLElement | null;
+      const trigger = wrapper.querySelector('[data-tooltip-trigger]');
+      if (!bubble) return;
+      bubble.classList.remove('opacity-0', 'scale-95', 'pointer-events-none');
+      bubble.classList.add('opacity-100', 'scale-100', 'pointer-events-auto');
+      trigger?.setAttribute('aria-expanded', 'true');
+      wrapper.setAttribute('data-open', 'true');
+      ajustarPosicionEnPantalla(bubble);
+    }
+
+    document.querySelectorAll('[data-tooltip-wrapper]').forEach((wrapper) => {
+      const card = wrapper.closest('[data-kpi-card]') || wrapper;
+      const trigger = wrapper.querySelector('[data-tooltip-trigger]');
+      const closeBtn = wrapper.querySelector('[data-tooltip-close]');
+
+      // Solo mouse real activa hover (evita hover fantasma y parpadeo en móviles)
+      card.addEventListener('pointerenter', (e) => {
+        if ((e as PointerEvent).pointerType !== 'mouse') return;
+        const id = window.setTimeout(() => abrir(wrapper), HOVER_DELAY);
+        timers.set(wrapper, id);
+      });
+
+      card.addEventListener('pointerleave', (e) => {
+        if ((e as PointerEvent).pointerType !== 'mouse') return;
+        const id = timers.get(wrapper);
+        if (id) window.clearTimeout(id);
+        cerrar(wrapper);
+      });
+
+      // Clic / tap en el botón ⓘ
+      trigger?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = timers.get(wrapper);
+        if (id) window.clearTimeout(id);
+        if (wrapper.hasAttribute('data-open')) cerrar(wrapper);
+        else abrir(wrapper);
+      });
+
+      closeBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        cerrar(wrapper);
+      });
+    });
+
+    document.addEventListener('pointerdown', (e) => {
+      const target = e.target as HTMLElement;
+      if (!target.closest('[data-tooltip-wrapper]')) cerrarTodos();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') cerrarTodos();
+    });
+  }
+</script>

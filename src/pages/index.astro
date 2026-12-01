@@ -1,0 +1,653 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Tooltip from '../components/Tooltip.astro';
+import rawData from '../data/inventory.json';
+import { analizarInventario, type InventarioRaw } from '../lib/inventory';
+
+const resumen = analizarInventario(rawData as InventarioRaw);
+const categorias = [...new Set(resumen.articulos.map((a) => a.categoria))];
+const criticosCiclo = resumen.articulos.filter((a) => a.tieneCiclo);
+const criticosFaltantes = resumen.articulos.filter((a) => a.dependenciasFaltantes.length > 0);
+const criticosSinStockOInvalido = resumen.articulos.filter(
+  (a) => a.estadoStock === 'sin_stock' || a.estadoStock === 'invalido'
+);
+
+const formatCLP = (n: number) =>
+  new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 }).format(n);
+---
+
+<Layout>
+  <!-- Header cálido cafetería (pastel suave) -->
+  <header class="border-b border-[#EADBC8] bg-[#5C3D2E] text-[#FDF8F2] shadow-xs sm:sticky sm:top-0 sm:z-30">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-4 lg:px-8">
+      <div class="flex items-center gap-3">
+        <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#D99B66] text-[#3A261B] shadow-inner">
+          <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+            <line x1="6" y1="2" x2="6" y2="4" />
+            <line x1="10" y1="2" x2="10" y2="4" />
+            <line x1="14" y1="2" x2="14" y2="4" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight sm:text-xl">Consola de Inventario y Dependencias</h1>
+          <p class="text-xs text-amber-200/90">Cafetería &amp; Pastelería · Análisis de kits, insumos e impacto en cadena</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 text-xs text-amber-100/90">
+        <span class="rounded-full border border-amber-400/30 bg-[#4E3121] px-3 py-1 font-medium">
+          Moneda: {resumen.moneda}
+        </span>
+        <span class="hidden rounded-full border border-amber-400/30 bg-[#4E3121] px-3 py-1 sm:inline-block">
+          {resumen.totalArticulos} artículos analizados
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+    <!-- KPIs generales -->
+    <section aria-label="Indicadores generales" class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <div data-kpi-card class="rounded-xl border border-[#E6D7C3] bg-white p-4 shadow-xs">
+        <div class="flex items-center justify-between text-[#7C5A46]">
+          <div class="flex items-center gap-1">
+            <span class="text-xs font-medium uppercase tracking-wide">Total</span>
+            <Tooltip
+              titulo="Total de artículos"
+              estadoActual={`Actualmente hay ${resumen.totalArticulos} artículos (${resumen.registrosIncompletos} incompletos).`}
+              significado="Cantidad total de insumos, empaques, bebidas, pastelería y kits cargados en el sistema."
+              implicacion="Incluye registros incompletos que requieren completar ficha técnica para evitar errores de cálculo."
+            />
+          </div>
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+        </div>
+        <p class="mt-2 text-2xl font-bold text-[#2D1B12]">{resumen.totalArticulos}</p>
+        <p class="text-xs text-[#7C5A46]">{resumen.registrosIncompletos} incompletos</p>
+      </div>
+
+      <div data-kpi-card class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 shadow-xs">
+        <div class="flex items-center justify-between text-emerald-800">
+          <div class="flex items-center gap-1">
+            <span class="text-xs font-medium uppercase tracking-wide">Disponibles</span>
+            <Tooltip
+              titulo="Artículos disponibles"
+              estadoActual={`Actualmente hay ${resumen.disponibles} operativos.`}
+              significado="Elementos con stock igual o superior al mínimo y sin fallas en sus insumos."
+              implicacion="Listos para venta y producción inmediata sin riesgo operativo."
+            />
+          </div>
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6 9 17l-5-5"/></svg>
+        </div>
+        <p class="mt-2 text-2xl font-bold text-emerald-900">{resumen.disponibles}</p>
+        <p class="text-xs text-emerald-700">Operativos</p>
+      </div>
+
+      <div data-kpi-card class="rounded-xl border border-amber-200 bg-amber-50/80 p-4 shadow-xs">
+        <div class="flex items-center justify-between text-amber-800">
+          <div class="flex items-center gap-1">
+            <span class="text-xs font-medium uppercase tracking-wide">Stock bajo</span>
+            <Tooltip
+              titulo="Stock bajo el mínimo"
+              estadoActual={`Actualmente hay ${resumen.stockBajo} bajo el mínimo.`}
+              significado="Artículos que aún tienen unidades, pero están por debajo del umbral mínimo definido."
+              implicacion="Riesgo próximo de quiebre de stock; conviene emitir orden de compra antes de que bloquee combos."
+            />
+          </div>
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <p class="mt-2 text-2xl font-bold text-amber-900">{resumen.stockBajo}</p>
+        <p class="text-xs text-amber-700">Bajo mínimo</p>
+      </div>
+
+      <div data-kpi-card class="rounded-xl border border-red-200 bg-red-50/80 p-4 shadow-xs">
+        <div class="flex items-center justify-between gap-2 text-red-800">
+          <div class="flex min-w-0 items-center gap-1">
+            <span class="truncate text-xs font-medium uppercase tracking-wide">Sin stock</span>
+            <Tooltip
+              titulo="Sin stock o dato inválido"
+              estadoActual={`Actualmente hay ${resumen.sinStock} sin stock y ${resumen.invalidos} inválidos.`}
+              significado="Artículos agotados (stock 0) o con cantidades negativas/nulas por error de carga."
+              implicacion="Detiene ventas directas y propaga bloqueos hacia todos los kits que dependan de estos insumos."
+            />
+          </div>
+          <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+        </div>
+        <p class="mt-2 text-2xl font-bold text-red-900">{resumen.sinStock + resumen.invalidos}</p>
+        <p class="text-xs text-red-700">{resumen.sinStock} sin stock · {resumen.invalidos} inv.</p>
+      </div>
+
+      <div data-kpi-card class="rounded-xl border border-orange-200 bg-orange-50/80 p-4 shadow-xs">
+        <div class="flex items-center justify-between text-orange-800">
+          <div class="flex items-center gap-1">
+            <span class="text-xs font-medium uppercase tracking-wide">Bloqueados</span>
+            <Tooltip
+              titulo="Kits o combos bloqueados"
+              estadoActual={`Actualmente hay ${resumen.bloqueados} bloqueados (${resumen.conCiclos} ciclos, ${resumen.conDependenciasFaltantes} faltantes).`}
+              significado="Productos compuestos que no pueden prepararse por insumo agotado, inexistente o dependencia circular."
+              implicacion="Pérdida directa de ventas en combos aunque el kit figure con stock propio; revisar detalle urgente."
+            />
+          </div>
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        </div>
+        <p class="mt-2 text-2xl font-bold text-orange-900">{resumen.bloqueados}</p>
+        <p class="text-xs text-orange-700">{resumen.conCiclos} ciclos · {resumen.conDependenciasFaltantes} falt.</p>
+      </div>
+
+      <div data-kpi-card class="rounded-xl border border-[#E6D7C3] bg-white p-4 shadow-xs">
+        <div class="flex items-center justify-between text-[#7C5A46]">
+          <div class="flex items-center gap-1">
+            <span class="text-xs font-medium uppercase tracking-wide">Valor válido</span>
+            <Tooltip
+              titulo="Valorización del inventario"
+              estadoActual={`Valor actual válido: ${formatCLP(resumen.valorTotalInventario)}.`}
+              significado="Suma de (costo calculado × stock positivo) solo de artículos sin errores de costo ni ciclos."
+              implicacion="Permite conocer el capital real inmovilizado sin distorsiones por registros corruptos o incompletos."
+            />
+          </div>
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <p class="mt-2 truncate text-lg font-bold text-[#2D1B12]" title={formatCLP(resumen.valorTotalInventario)}>
+          {formatCLP(resumen.valorTotalInventario)}
+        </p>
+        <p class="text-xs text-[#7C5A46]">Excluye incompletos</p>
+      </div>
+    </section>
+
+    <!-- Panel de Alertas Críticas -->
+    <section aria-label="Alertas críticas" class="rounded-2xl border border-[#F0D5C8] bg-white p-4 shadow-xs sm:p-5">
+      <div class="mb-3 flex items-center gap-2 text-[#9A4A3A]">
+        <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <div>
+          <h2 class="text-sm font-bold tracking-wide">Problemas Urgentes del Inventario</h2>
+          <p class="text-xs text-[#7C5A46]">Haz clic en cualquier etiqueta para abrir el detalle y ver cómo solucionarlo.</p>
+        </div>
+      </div>
+      <div class="grid gap-3 md:grid-cols-3">
+        <div class="rounded-xl border border-rose-200 bg-rose-50/70 p-3.5">
+          <div class="flex items-center justify-between gap-1 text-rose-900">
+            <p class="text-xs font-bold">Bucles entre combos ({criticosCiclo.length})</p>
+            <Tooltip
+              titulo="Dependencia circular (bucle)"
+              estadoActual={`Hay ${criticosCiclo.length} combos atrapados en un bucle.`}
+              significado="Un combo pide a otro combo que a su vez vuelve a pedir al primero (A necesita a B y B necesita a A)."
+              implicacion="Impide calcular el costo real y bloquea la venta hasta romper la referencia cruzada."
+            />
+          </div>
+          <p class="mt-1 text-[11px] leading-snug text-rose-800/90">Se necesitan mutuamente; no se puede calcular su costo ni armarlos.</p>
+          <div class="mt-2.5 flex flex-wrap gap-1.5">
+            {criticosCiclo.length === 0 ? (
+              <span class="text-xs text-[#7C5A46]">Sin bucles detectados</span>
+            ) : (
+              criticosCiclo.map((a) => (
+                <button type="button" data-open-id={a.id} class="cursor-pointer rounded-lg border border-rose-300 bg-rose-100 px-2.5 py-1 text-left text-xs font-semibold text-rose-950 transition hover:bg-rose-200">
+                  {a.nombre} <span class="font-normal opacity-75">({a.id})</span>
+                </button>
+              ))
+            )}
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-orange-200 bg-orange-50/70 p-3.5">
+          <div class="flex items-center justify-between gap-1 text-orange-950">
+            <p class="text-xs font-bold">Insumos no registrados ({criticosFaltantes.length})</p>
+            <Tooltip
+              titulo="Dependencia inexistente"
+              estadoActual={`Hay ${criticosFaltantes.length} productos pidiendo un código que no existe.`}
+              significado="La receta de estos productos incluye un insumo borrado o mal escrito en el sistema."
+              implicacion="No se puede verificar stock ni costear el producto; queda bloqueado para la venta."
+            />
+          </div>
+          <p class="mt-1 text-[11px] leading-snug text-orange-900/85">Piden un ingrediente que no existe en el catálogo actual.</p>
+          <div class="mt-2.5 flex flex-wrap gap-1.5">
+            {criticosFaltantes.length === 0 ? (
+              <span class="text-xs text-[#7C5A46]">Todas las referencias existen</span>
+            ) : (
+              criticosFaltantes.map((a) => (
+                <button type="button" data-open-id={a.id} class="cursor-pointer rounded-lg border border-orange-300 bg-orange-100 px-2.5 py-1 text-left text-xs font-semibold text-orange-950 transition hover:bg-orange-200">
+                  {a.nombre} <span class="font-normal opacity-80">· falta código {a.dependenciasFaltantes.join(', ')}</span>
+                </button>
+              ))
+            )}
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-amber-200 bg-amber-50/70 p-3.5">
+          <div class="flex items-center justify-between gap-1 text-amber-950">
+            <p class="text-xs font-bold">Agotados o con error ({criticosSinStockOInvalido.length})</p>
+            <Tooltip
+              titulo="Sin stock o dato inválido"
+              estadoActual={`Hay ${criticosSinStockOInvalido.length} artículos detenidos por stock 0 o negativo.`}
+              significado="Productos sin unidades disponibles o con cantidades negativas/nulas por error de carga."
+              implicacion="Detienen ventas directas y bloquean automáticamente todos los combos que los requieren."
+            />
+          </div>
+          <p class="mt-1 text-[11px] leading-snug text-amber-900/85">Están en 0 o con stock negativo; bloquean combos asociados.</p>
+          <div class="mt-2.5 flex flex-wrap gap-1.5">
+            {criticosSinStockOInvalido.map((a) => (
+              <button type="button" data-open-id={a.id} class="cursor-pointer rounded-lg border border-amber-300 bg-amber-100 px-2.5 py-1 text-left text-xs font-semibold text-amber-950 transition hover:bg-amber-200">
+                {a.nombre} <span class="font-normal opacity-80">· {a.estadoStock === 'invalido' ? 'Error de stock' : 'Agotado'}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Barra de filtros combinables, búsqueda, orden y toggle vista -->
+    <section aria-label="Controles de consulta" class="rounded-2xl border border-[#E6D7C3] bg-white p-4 shadow-xs">
+      <div class="grid gap-3 md:grid-cols-12">
+        <div class="relative md:col-span-4">
+          <svg class="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#8C6852]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input
+            id="filtro-busqueda"
+            type="search"
+            placeholder="Buscar por nombre o ID (ej. KIT-001)..."
+            class="w-full rounded-lg border border-[#DECBB3] bg-[#FAF6F0]/60 py-2 pr-3 pl-9 text-sm text-[#2D1B12] placeholder-[#9C7B65] focus:border-amber-600 focus:bg-white focus:outline-none"
+          />
+        </div>
+
+        <div class="md:col-span-2">
+          <select id="filtro-categoria" aria-label="Filtrar por categoría" class="w-full rounded-lg border border-[#DECBB3] bg-[#FAF6F0]/60 px-3 py-2 text-sm text-[#2D1B12] focus:border-amber-600 focus:bg-white focus:outline-none">
+            <option value="todas">Todas las categorías</option>
+            {categorias.map((c) => <option value={c}>{c}</option>)}
+          </select>
+        </div>
+
+        <div class="md:col-span-2">
+          <select id="filtro-estado" aria-label="Filtrar por disponibilidad" class="w-full rounded-lg border border-[#DECBB3] bg-[#FAF6F0]/60 px-3 py-2 text-sm text-[#2D1B12] focus:border-amber-600 focus:bg-white focus:outline-none">
+            <option value="todos">Toda disponibilidad</option>
+            <option value="disponible">Disponible</option>
+            <option value="stock_bajo">Stock bajo</option>
+            <option value="sin_stock">Sin stock</option>
+            <option value="bloqueado">Bloqueado (insumos)</option>
+            <option value="invalido">Inválido</option>
+          </select>
+        </div>
+
+        <div class="md:col-span-2">
+          <select id="filtro-orden" aria-label="Ordenar resultados" class="w-full rounded-lg border border-[#DECBB3] bg-[#FAF6F0]/60 px-3 py-2 text-sm text-[#2D1B12] focus:border-amber-600 focus:bg-white focus:outline-none">
+            <option value="nombre-asc">Nombre (A–Z)</option>
+            <option value="nombre-desc">Nombre (Z–A)</option>
+            <option value="costo-desc">Costo (mayor a menor)</option>
+            <option value="costo-asc">Costo (menor a mayor)</option>
+            <option value="stock-desc">Stock (mayor a menor)</option>
+            <option value="stock-asc">Stock (menor a mayor)</option>
+          </select>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 md:col-span-2">
+          <button id="btn-limpiar" type="button" class="cursor-pointer rounded-lg border border-[#DECBB3] px-2.5 py-2 text-xs font-medium text-[#6B4A36] transition hover:bg-[#FAF6F0]">
+            Limpiar
+          </button>
+          <div class="inline-flex rounded-lg border border-[#DECBB3] bg-[#FAF6F0] p-0.5" role="group" aria-label="Cambiar vista">
+            <button id="btn-vista-tabla" type="button" title="Vista Tabla" class="cursor-pointer rounded-md bg-[#3B2417] p-1.5 text-white transition">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+            </button>
+            <button id="btn-vista-tarjetas" type="button" title="Vista Tarjetas" class="cursor-pointer rounded-md p-1.5 text-[#6B4A36] transition hover:text-[#2D1B12]">
+              <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-3 flex items-center justify-between border-t border-[#F2E8DC] pt-3 text-xs text-[#7C5A46]">
+        <span id="contador-resultados">Mostrando {resumen.totalArticulos} de {resumen.totalArticulos} artículos</span>
+        <span>Haz clic en cualquier artículo para inspeccionar dependencias e impacto</span>
+      </div>
+    </section>
+
+    <!-- Vista Tabla (por defecto) -->
+    <section id="contenedor-tabla" class="overflow-hidden rounded-2xl border border-[#E6D7C3] bg-white shadow-xs">
+      <div class="overflow-x-auto">
+        <table class="w-full divide-y divide-[#EFE3D4] text-left text-sm">
+          <thead class="bg-[#F5ECE0] text-xs font-semibold uppercase tracking-wide text-[#5C3D2B]">
+            <tr>
+              <th class="px-3 py-3 sm:px-4">ID / Artículo</th>
+              <th class="hidden px-4 py-3 md:table-cell">Categoría</th>
+              <th class="px-2 py-3 sm:px-4">Estado</th>
+              <th class="hidden px-4 py-3 text-right md:table-cell">Stock</th>
+              <th class="px-3 py-3 text-right sm:px-4">Costo</th>
+              <th class="hidden px-4 py-3 lg:table-cell">Relaciones / Alertas</th>
+            </tr>
+          </thead>
+          <tbody id="tbody-articulos" class="divide-y divide-[#F5ECE0]"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Vista Tarjetas -->
+    <section id="contenedor-tarjetas" class="hidden grid gap-4 sm:grid-cols-2 lg:grid-cols-3"></section>
+
+    <!-- Estado vacío -->
+    <section id="estado-vacio" class="hidden rounded-2xl border border-dashed border-[#D8C2A8] bg-white p-10 text-center">
+      <svg class="mx-auto h-10 w-10 text-[#A8866F]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <h3 class="mt-3 text-base font-semibold text-[#2D1B12]">No se encontraron artículos</h3>
+      <p class="mt-1 text-sm text-[#7C5A46]">Prueba ajustando los filtros combinados o limpia la búsqueda.</p>
+    </section>
+  </main>
+
+  <!-- Drawer lateral derecho de detalle -->
+  <div id="drawer-backdrop" class="fixed inset-0 z-40 hidden bg-black/40 backdrop-blur-[1px]" aria-hidden="true"></div>
+  <aside id="drawer-detalle" class="invisible fixed inset-y-0 right-0 z-50 flex w-full max-w-lg translate-x-full flex-col border-l border-[#E6D7C3] bg-[#FAF6F0] shadow-2xl transition-transform duration-200" aria-label="Detalle del artículo">
+    <div class="flex items-start justify-between gap-3 border-b border-[#E6D7C3] bg-[#3B2417] px-5 py-4 text-[#FAF6F0]">
+      <div class="min-w-0">
+        <span id="drawer-id" class="inline-block rounded bg-amber-600/90 px-2 py-0.5 text-xs font-bold"></span>
+        <h2 id="drawer-nombre" class="mt-1 text-lg font-bold leading-snug"></h2>
+      </div>
+      <button id="drawer-cerrar" type="button" aria-label="Cerrar detalle" class="cursor-pointer rounded-lg p-1.5 text-amber-200 transition hover:bg-white/10 hover:text-white">
+        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="drawer-contenido" class="flex-1 space-y-5 overflow-y-auto p-5 text-sm"></div>
+  </aside>
+
+  <script id="datos-inventario" type="application/json" set:html={JSON.stringify(resumen.articulos)} />
+
+  <script>
+    const articulos = JSON.parse(document.getElementById('datos-inventario')?.textContent || '[]');
+    const porId = new Map(articulos.map((a: any) => [a.id, a]));
+
+    const formatCLP = (n: number) =>
+      new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', maximumFractionDigits: 0 }).format(n);
+
+    const estadoBadge: Record<string, { label: string; cls: string }> = {
+      disponible: { label: 'Disponible', cls: 'bg-emerald-100 text-emerald-900 border-emerald-200' },
+      stock_bajo: { label: 'Stock bajo', cls: 'bg-amber-100 text-amber-900 border-amber-200' },
+      sin_stock: { label: 'Sin stock', cls: 'bg-red-100 text-red-900 border-red-200' },
+      bloqueado: { label: 'Bloqueado', cls: 'bg-orange-100 text-orange-900 border-orange-200' },
+      invalido: { label: 'Inválido', cls: 'bg-rose-200 text-rose-950 border-rose-300' },
+    };
+
+    let vistaActual: 'tabla' | 'tarjetas' = 'tabla';
+
+    const elBusqueda = document.getElementById('filtro-busqueda') as HTMLInputElement;
+    const elCategoria = document.getElementById('filtro-categoria') as HTMLSelectElement;
+    const elEstado = document.getElementById('filtro-estado') as HTMLSelectElement;
+    const elOrden = document.getElementById('filtro-orden') as HTMLSelectElement;
+    const elContador = document.getElementById('contador-resultados')!;
+    const elTabla = document.getElementById('contenedor-tabla')!;
+    const elTbody = document.getElementById('tbody-articulos')!;
+    const elTarjetas = document.getElementById('contenedor-tarjetas')!;
+    const elVacio = document.getElementById('estado-vacio')!;
+    const btnTabla = document.getElementById('btn-vista-tabla')!;
+    const btnTarjetas = document.getElementById('btn-vista-tarjetas')!;
+    const btnLimpiar = document.getElementById('btn-limpiar')!;
+
+    const drawer = document.getElementById('drawer-detalle')!;
+    const backdrop = document.getElementById('drawer-backdrop')!;
+    const drawerId = document.getElementById('drawer-id')!;
+    const drawerNombre = document.getElementById('drawer-nombre')!;
+    const drawerContenido = document.getElementById('drawer-contenido')!;
+    const drawerCerrar = document.getElementById('drawer-cerrar')!;
+
+    function escapeHtml(str: string) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function obtenerFiltrados() {
+      const q = elBusqueda.value.trim().toLowerCase();
+      const cat = elCategoria.value;
+      const est = elEstado.value;
+      const ord = elOrden.value;
+
+      const filtrados = articulos.filter((a: any) => {
+        if (q && !a.nombre.toLowerCase().includes(q) && !a.id.toLowerCase().includes(q)) return false;
+        if (cat !== 'todas' && a.categoria !== cat) return false;
+        if (est !== 'todos' && a.estadoOperativo !== est) return false;
+        return true;
+      });
+
+      filtrados.sort((a: any, b: any) => {
+        if (ord === 'nombre-asc') return a.nombre.localeCompare(b.nombre, 'es');
+        if (ord === 'nombre-desc') return b.nombre.localeCompare(a.nombre, 'es');
+        if (ord === 'costo-asc') return a.costoTotal - b.costoTotal;
+        if (ord === 'costo-desc') return b.costoTotal - a.costoTotal;
+        const sa = a.stockDisponible ?? -999999;
+        const sb = b.stockDisponible ?? -999999;
+        if (ord === 'stock-asc') return sa - sb;
+        return sb - sa;
+      });
+
+      return filtrados;
+    }
+
+    function render() {
+      const lista = obtenerFiltrados();
+      elContador.textContent = `Mostrando ${lista.length} de ${articulos.length} artículos`;
+
+      if (lista.length === 0) {
+        elTabla.classList.add('hidden');
+        elTarjetas.classList.add('hidden');
+        elVacio.classList.remove('hidden');
+        return;
+      }
+
+      elVacio.classList.add('hidden');
+
+      if (vistaActual === 'tabla') {
+        elTabla.classList.remove('hidden');
+        elTarjetas.classList.add('hidden');
+        elTbody.innerHTML = lista
+          .map((a: any) => {
+            const b = estadoBadge[a.estadoOperativo] || estadoBadge.invalido;
+            const criticas = a.alertas.filter((al: any) => al.severidad === 'critica').length;
+            return `
+              <tr data-open-id="${escapeHtml(a.id)}" class="cursor-pointer transition hover:bg-[#FAF6F0]">
+                <td class="px-3 py-3 sm:px-4">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="whitespace-nowrap rounded bg-[#EFE3D4] px-1.5 py-0.5 font-mono text-xs font-semibold text-[#4E2D19]">${escapeHtml(a.id)}</span>
+                    ${a.tipo === 'kit' ? '<span class="whitespace-nowrap rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-amber-900">Kit</span>' : ''}
+                    ${criticas > 0 ? `<span class="whitespace-nowrap rounded bg-red-100 px-1.5 py-0.5 text-[10px] font-semibold text-red-800 lg:hidden">${criticas} alerta(s)</span>` : ''}
+                  </div>
+                  <p class="mt-1 font-semibold leading-snug text-[#2D1B12] line-clamp-2 sm:line-clamp-1">${escapeHtml(a.nombre)}</p>
+                  <p class="hidden text-xs text-[#7C5A46] line-clamp-1 sm:block">${escapeHtml(a.descripcion)}</p>
+                  <p class="mt-0.5 text-[11px] text-[#7C5A46] md:hidden">
+                    ${escapeHtml(a.categoria)} · Stock: <strong class="${a.stockDisponible === null || a.stockDisponible <= 0 ? 'text-red-700' : 'text-[#2D1B12]'}">${a.stockDisponible ?? 'N/A'}</strong>/${a.stockMinimo}
+                  </p>
+                </td>
+                <td class="hidden whitespace-nowrap px-4 py-3 text-xs text-[#5C3D2B] md:table-cell">${escapeHtml(a.categoria)}</td>
+                <td class="whitespace-nowrap px-2 py-3 sm:px-4">
+                  <span class="inline-flex items-center rounded-full border px-2 py-0.5 text-[11px] font-semibold sm:px-2.5 sm:text-xs ${b.cls}">${b.label}</span>
+                </td>
+                <td class="hidden whitespace-nowrap px-4 py-3 text-right font-mono text-xs md:table-cell">
+                  <span class="${a.stockDisponible === null || a.stockDisponible <= 0 ? 'font-bold text-red-700' : 'text-[#2D1B12]'}">
+                    ${a.stockDisponible ?? 'N/A'}
+                  </span>
+                  <span class="text-[#8C6852]"> / mín ${a.stockMinimo}${a.stockMinimoAsumido ? '*' : ''}</span>
+                </td>
+                <td class="whitespace-nowrap px-3 py-3 text-right font-mono text-xs font-semibold sm:px-4">
+                  <div>${formatCLP(a.costoTotal)}</div>
+                  ${a.costoIncompleto ? '<span class="rounded bg-red-100 px-1 py-0.5 text-[10px] text-red-800">Parcial</span>' : ''}
+                </td>
+                <td class="hidden px-4 py-3 text-xs lg:table-cell">
+                  <div class="flex flex-wrap gap-1">
+                    ${a.dependencias.length > 0 ? `<span class="rounded bg-[#F5ECE0] px-1.5 py-0.5 text-[#5C3D2B]">${a.dependencias.length} insumo(s)</span>` : ''}
+                    ${a.afectadosTransitivos.length > 0 ? `<span class="rounded bg-amber-100 px-1.5 py-0.5 text-amber-900">Impacta a ${a.afectadosTransitivos.length}</span>` : ''}
+                    ${criticas > 0 ? `<span class="rounded bg-red-100 px-1.5 py-0.5 font-semibold text-red-800">${criticas} alerta(s)</span>` : ''}
+                    ${a.registroIncompleto ? '<span class="rounded bg-stone-200 px-1.5 py-0.5 text-stone-700">Incompleto</span>' : ''}
+                  </div>
+                </td>
+              </tr>
+            `;
+          })
+          .join('');
+      } else {
+        elTabla.classList.add('hidden');
+        elTarjetas.classList.remove('hidden');
+        elTarjetas.innerHTML = lista
+          .map((a: any) => {
+            const b = estadoBadge[a.estadoOperativo] || estadoBadge.invalido;
+            return `
+              <article data-open-id="${escapeHtml(a.id)}" class="flex cursor-pointer flex-col justify-between rounded-2xl border border-[#E6D7C3] bg-white p-4 shadow-xs transition hover:-translate-y-0.5 hover:border-amber-500 hover:shadow-md">
+                <div>
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="flex items-center gap-1.5">
+                      <span class="rounded bg-[#EFE3D4] px-2 py-0.5 font-mono text-xs font-semibold text-[#4E2D19]">${escapeHtml(a.id)}</span>
+                      ${a.tipo === 'kit' ? '<span class="rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-amber-900">Kit</span>' : ''}
+                    </div>
+                    <span class="rounded-full border px-2.5 py-0.5 text-xs font-semibold ${b.cls}">${b.label}</span>
+                  </div>
+                  <h3 class="mt-2.5 text-base font-bold text-[#2D1B12] line-clamp-1">${escapeHtml(a.nombre)}</h3>
+                  <p class="mt-1 text-xs text-[#7C5A46] line-clamp-2">${escapeHtml(a.descripcion)}</p>
+                </div>
+                <div class="mt-4 space-y-2 border-t border-[#F2E8DC] pt-3 text-xs">
+                  <div class="flex justify-between">
+                    <span class="text-[#7C5A46]">Categoría:</span>
+                    <span class="font-medium text-[#2D1B12]">${escapeHtml(a.categoria)}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-[#7C5A46]">Stock / Mínimo:</span>
+                    <span class="font-mono font-semibold ${a.stockDisponible === null || a.stockDisponible <= 0 ? 'text-red-700' : 'text-[#2D1B12]'}">${a.stockDisponible ?? 'N/A'} / ${a.stockMinimo}</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-[#7C5A46]">Costo ${a.tipo === 'kit' ? 'acumulado' : 'unitario'}:</span>
+                    <span class="font-mono font-bold text-[#3B2417]">${formatCLP(a.costoTotal)}${a.costoIncompleto ? ' (parcial)' : ''}</span>
+                  </div>
+                  ${(() => {
+                    const unicas = a.alertas.filter((al: any, idx: number, arr: any[]) => arr.findIndex((x) => x.tipo === al.tipo) === idx);
+                    return unicas.length > 0
+                      ? `<div class="pt-1 flex flex-wrap gap-1">${unicas.slice(0, 2).map((al: any) => `<span class="rounded px-1.5 py-0.5 text-[11px] ${al.severidad === 'critica' ? 'bg-red-100 text-red-800' : al.severidad === 'advertencia' ? 'bg-amber-100 text-amber-900' : 'bg-stone-200 text-stone-700'}">${escapeHtml(al.tipo.replace(/_/g, ' '))}</span>`).join('')}</div>`
+                      : '';
+                  })()}
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+      }
+    }
+
+    function abrirDrawer(id: string) {
+      const a: any = porId.get(id);
+      if (!a) return;
+      const b = estadoBadge[a.estadoOperativo] || estadoBadge.invalido;
+      drawerId.textContent = `${a.id} · ${a.tipo.toUpperCase()}`;
+      drawerNombre.textContent = a.nombre;
+
+      const depsHtml =
+        a.dependencias.length === 0
+          ? '<p class="text-xs text-[#7C5A46]">Artículo independiente sin insumos asociados.</p>'
+          : `<ul class="space-y-2">${a.dependencias
+              .map((d: any) => {
+                const sub: any = porId.get(d.articuloId);
+                if (!sub) {
+                  return `<li class="flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-900"><span><strong>${escapeHtml(d.articuloId)}</strong> × ${d.cantidad}</span><span class="font-bold">INEXISTENTE</span></li>`;
+                }
+                return `<li class="flex items-center justify-between rounded-lg border border-[#E6D7C3] bg-white px-3 py-2 text-xs">
+                  <button type="button" data-open-id="${escapeHtml(sub.id)}" class="cursor-pointer text-left font-semibold text-[#3B2417] underline-offset-2 hover:underline">${escapeHtml(sub.id)} · ${escapeHtml(sub.nombre)} (×${d.cantidad})</button>
+                  <span class="font-mono text-[#5C3D2B]">${formatCLP(sub.costoTotal * d.cantidad)}</span>
+                </li>`;
+              })
+              .join('')}</ul>`;
+
+      const alertasHtml =
+        a.alertas.length === 0
+          ? '<p class="text-xs text-emerald-800">Sin alertas activas.</p>'
+          : `<ul class="space-y-2">${a.alertas
+              .map(
+                (al: any) =>
+                  `<li class="rounded-lg border px-3 py-2 text-xs ${al.severidad === 'critica' ? 'border-red-200 bg-red-50 text-red-900' : al.severidad === 'advertencia' ? 'border-amber-200 bg-amber-50 text-amber-950' : 'border-stone-200 bg-stone-100 text-stone-800'}">${escapeHtml(al.mensaje)}</li>`
+              )
+              .join('')}</ul>`;
+
+      const impactoHtml =
+        a.afectadosTransitivos.length === 0
+          ? '<p class="text-xs text-[#7C5A46]">Ningún otro artículo depende de este elemento.</p>'
+          : `<div class="flex flex-wrap gap-1.5">${a.afectadosTransitivos
+              .map((aid: string) => {
+                const dep: any = porId.get(aid);
+                const esDirecto = a.afectadosDirectos.includes(aid);
+                return `<button type="button" data-open-id="${escapeHtml(aid)}" class="cursor-pointer rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-950 hover:bg-amber-100">${escapeHtml(aid)} · ${escapeHtml(dep?.nombre || aid)} ${esDirecto ? '(directo)' : '(en cadena)'}</button>`;
+              })
+              .join('')}</div>`;
+
+      drawerContenido.innerHTML = `
+        <section class="space-y-3 rounded-xl border border-[#E6D7C3] bg-white p-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase text-[#7C5A46]">Resumen</span>
+            <span class="rounded-full border px-2.5 py-0.5 text-xs font-semibold ${b.cls}">${b.label}</span>
+          </div>
+          <p class="text-sm leading-relaxed text-[#3B2417]">${escapeHtml(a.descripcion)}</p>
+          <div class="grid grid-cols-2 gap-3 border-t border-[#F2E8DC] pt-3 text-xs">
+            <div><span class="text-[#7C5A46]">Categoría</span><p class="font-semibold">${escapeHtml(a.categoria)}</p></div>
+            <div><span class="text-[#7C5A46]">Stock / Mínimo</span><p class="font-mono font-semibold">${a.stockDisponible ?? 'Inválido'} / ${a.stockMinimo}</p></div>
+            <div><span class="text-[#7C5A46]">Costo calculado</span><p class="font-mono font-bold text-[#3B2417]">${formatCLP(a.costoTotal)} ${a.costoIncompleto ? '(incompleto)' : ''}</p></div>
+            <div><span class="text-[#7C5A46]">Compatibilidades</span><p class="font-mono">${a.compatibilidades.length ? escapeHtml(a.compatibilidades.join(', ')) : 'Ninguna'}</p></div>
+          </div>
+        </section>
+
+        <section class="space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wide text-[#5C3D2B]">Alertas detectadas (${a.alertas.length})</h3>
+          ${alertasHtml}
+        </section>
+
+        <section class="space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wide text-[#5C3D2B]">Dependencias / Insumos (${a.dependencias.length})</h3>
+          ${depsHtml}
+        </section>
+
+        <section class="space-y-2">
+          <h3 class="text-xs font-bold uppercase tracking-wide text-[#5C3D2B]">Impacto en cadena si falla (${a.afectadosTransitivos.length})</h3>
+          ${impactoHtml}
+        </section>
+      `;
+
+      backdrop.classList.remove('hidden');
+      drawer.classList.remove('invisible', 'translate-x-full');
+    }
+
+    function cerrarDrawer() {
+      backdrop.classList.add('hidden');
+      drawer.classList.add('translate-x-full');
+      window.setTimeout(() => {
+        if (drawer.classList.contains('translate-x-full')) drawer.classList.add('invisible');
+      }, 200);
+    }
+
+    // Eventos (input + change para compatibilidad total en móviles y escritorio)
+    [elBusqueda, elCategoria, elEstado, elOrden].forEach((el) => {
+      el.addEventListener('input', render);
+      el.addEventListener('change', render);
+    });
+
+    btnLimpiar.addEventListener('click', () => {
+      elBusqueda.value = '';
+      elCategoria.value = 'todas';
+      elEstado.value = 'todos';
+      elOrden.value = 'nombre-asc';
+      render();
+    });
+
+    btnTabla.addEventListener('click', () => {
+      vistaActual = 'tabla';
+      btnTabla.className = 'cursor-pointer rounded-md bg-[#3B2417] p-1.5 text-white transition';
+      btnTarjetas.className = 'cursor-pointer rounded-md p-1.5 text-[#6B4A36] transition hover:text-[#2D1B12]';
+      render();
+    });
+
+    btnTarjetas.addEventListener('click', () => {
+      vistaActual = 'tarjetas';
+      btnTarjetas.className = 'cursor-pointer rounded-md bg-[#3B2417] p-1.5 text-white transition';
+      btnTabla.className = 'cursor-pointer rounded-md p-1.5 text-[#6B4A36] transition hover:text-[#2D1B12]';
+      render();
+    });
+
+    document.addEventListener('click', (e) => {
+      const target = (e.target as HTMLElement).closest('[data-open-id]') as HTMLElement | null;
+      if (target?.dataset.openId) abrirDrawer(target.dataset.openId);
+    });
+
+    drawerCerrar.addEventListener('click', cerrarDrawer);
+    backdrop.addEventListener('click', cerrarDrawer);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') cerrarDrawer();
+    });
+
+    render();
+  </script>
+</Layout>

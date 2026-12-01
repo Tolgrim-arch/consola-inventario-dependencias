@@ -1,0 +1,351 @@
+{
+  "moneda": "CLP",
+  "actualizadoEn": "2026-12-01T15:10:00-03:00",
+  "articulos": [
+    {
+      "id": "INS-001",
+      "nombre": "Grano de Café Arábica 1kg",
+      "descripcion": "Café de especialidad tueste medio, origen Colombia.",
+      "categoria": "Insumos",
+      "tipo": "individual",
+      "costoUnitario": 18500,
+      "stockDisponible": 18,
+      "stockMinimo": 6,
+      "estadoDeclarado": "disponible",
+      "dependencias": [],
+      "compatibilidades": ["BEB-001", "BEB-002"]
+    },
+    {
+      "id": "INS-002",
+      "nombre": "Leche Entera Fresca 1L",
+      "descripcion": "Leche pasteurizada para vaporizado y pastelería.",
+      "categoria": "Insumos",
+      "tipo": "individual",
+      "costoUnitario": 1350,
+      "stockDisponible": 4,
+      "stockMinimo": 10,
+      "estadoDeclarado": "stock_bajo",
+      "dependencias": [],
+      "compatibilidades": ["BEB-002", "BEB-003"]
+    },
+    {
+      "id": "INS-003",
+      "nombre": "Harina Pastelera 1kg",
+      "descripcion": "Harina refinada baja en proteína para masas suaves.",
+      "categoria": "Insumos",
+      "tipo": "individual",
+      "costoUnitario": 1600,
+      "stockDisponible": 25,
+      "stockMinimo": 8,
+      "estadoDeclarado": "disponible",
+      "dependencias": [],
+      "compatibilidades": ["PAS-001", "PAS-002", "PAS-003"]
+    },
+    {
+      "id": "INS-004",
+      "nombre": "Mantequilla Sin Sal 250g",
+      "descripcion": "Mantequilla fermentada para hojaldre y croissants.",
+      "categoria": "Insumos",
+      "tipo": "individual",
+      "costoUnitario": 3200,
+      "stockDisponible": 0,
+      "stockMinimo": 5,
+      "estadoDeclarado": "sin_stock",
+      "dependencias": [],
+      "compatibilidades": ["PAS-002", "PAS-003"]
+    },
+    {
+      "id": "INS-005",
+      "nombre": "Chocolate Cobertura 70% 500g",
+      "descripcion": "Tableta de cacao amargo para ganache y rellenos.",
+      "categoria": "Insumos",
+      "tipo": "individual",
+      "costoUnitario": 6900,
+      "stockDisponible": 3,
+      "stockMinimo": 5,
+      "estadoDeclarado": "disponible",
+      "dependencias": [],
+      "compatibilidades": ["PAS-001", "PAS-003"]
+    },
+    {
+      "id": "INS-006",
+      "nombre": "Jarabe de Vainilla 750ml",
+      "descripcion": "Saborizante líquido natural para bebidas calientes y frías.",
+      "categoria": "Insumos",
+      "tipo": "individual",
+      "costoUnitario": 7500,
+      "stockDisponible": -4,
+      "stockMinimo": 3,
+      "estadoDeclarado": "disponible",
+      "dependencias": [],
+      "compatibilidades": ["BEB-002"]
+    },
+    {
+      "id": "INS-007",
+      "nombre": "Canela en Polvo 100g",
+      "categoria": "Insumos",
+      "tipo": "individual",
+      "costoUnitario": 2100,
+      "stockDisponible": 9,
+      "dependencias": []
+    },
+    {
+      "id": "EMP-001",
+      "nombre": "Vaso Térmico 12oz",
+      "descripcion": "Vaso desechable doble pared para bebidas calientes.",
+      "categoria": "Empaques",
+      "tipo": "individual",
+      "costoUnitario": 180,
+      "stockDisponible": 120,
+      "stockMinimo": 50,
+      "estadoDeclarado": "disponible",
+      "dependencias": [],
+      "compatibilidades": ["EMP-003", "BEB-001", "BEB-002"]
+    },
+    {
+      "id": "EMP-002",
+      "nombre": "Servilletas Kraft (Unidad)",
+      "descripcion": "Servilleta reciclada individual de costo mínimo.",
+      "categoria": "Empaques",
+      "tipo": "individual",
+      "costoUnitario": 50,
+      "stockDisponible": 500,
+      "stockMinimo": 100,
+      "estadoDeclarado": "disponible",
+      "dependencias": [],
+      "compatibilidades": ["EMP-004"]
+    },
+    {
+      "id": "EMP-003",
+      "nombre": "Tapa Plástica 12oz",
+      "descripcion": "Tapa antiderrame compatible con vaso térmico 12oz.",
+      "categoria": "Empaques",
+      "tipo": "individual",
+      "costoUnitario": null,
+      "stockDisponible": -2,
+      "stockMinimo": 40,
+      "estadoDeclarado": "disponible",
+      "dependencias": [],
+      "compatibilidades": ["EMP-001"]
+    },
+    {
+      "id": "EMP-004",
+      "nombre": "Bolsa Papel Kraft Mediana",
+      "categoria": "Empaques",
+      "tipo": "individual",
+      "costoUnitario": 220,
+      "stockDisponible": 45,
+      "dependencias": []
+    },
+    {
+      "id": "BEB-001",
+      "nombre": "Espresso Doble de Origen",
+      "descripcion": "Extracción concentrada de 60ml elaborada con granos 100% arábica de altura cosechados en micro-lotes de Colombia, con notas marcadas a chocolate amargo, avellana tostada y un retrogusto cítrico balanceado; requiere calibración diaria del molino y agua filtrada a 93 grados Celsius para mantener la crema densa y consistente durante toda la jornada.",
+      "categoria": "Bebidas",
+      "tipo": "kit",
+      "costoUnitario": 0,
+      "stockDisponible": 30,
+      "stockMinimo": 10,
+      "estadoDeclarado": "disponible",
+      "dependencias": [
+        { "articuloId": "INS-001", "cantidad": 1 },
+        { "articuloId": "EMP-001", "cantidad": 1 }
+      ],
+      "compatibilidades": ["EMP-003"]
+    },
+    {
+      "id": "BEB-002",
+      "nombre": "Latte Vainilla 12oz",
+      "descripcion": "Espresso doble con leche vaporizada y toque de vainilla.",
+      "categoria": "Bebidas",
+      "tipo": "kit",
+      "costoUnitario": 0,
+      "stockDisponible": 15,
+      "stockMinimo": 5,
+      "estadoDeclarado": "disponible",
+      "dependencias": [
+        { "articuloId": "BEB-001", "cantidad": 1 },
+        { "articuloId": "INS-002", "cantidad": 1 },
+        { "articuloId": "INS-006", "cantidad": 1 }
+      ],
+      "compatibilidades": ["EMP-003"]
+    },
+    {
+      "id": "BEB-003",
+      "nombre": "Matcha Latte Ceremonial",
+      "descripcion": "Bebida caliente de té verde matcha japonés con leche.",
+      "categoria": "Bebidas",
+      "tipo": "kit",
+      "costoUnitario": 0,
+      "stockDisponible": 8,
+      "stockMinimo": 4,
+      "estadoDeclarado": "disponible",
+      "dependencias": [
+        { "articuloId": "INS-999", "cantidad": 1 },
+        { "articuloId": "INS-002", "cantidad": 1 },
+        { "articuloId": "EMP-001", "cantidad": 1 }
+      ],
+      "compatibilidades": ["EMP-003"]
+    },
+    {
+      "id": "PAS-001",
+      "nombre": "Brownie de Chocolate 70%",
+      "descripcion": "Porción individual húmeda con cobertura de cacao.",
+      "categoria": "Pastelería",
+      "tipo": "kit",
+      "costoUnitario": 0,
+      "stockDisponible": 14,
+      "stockMinimo": 6,
+      "estadoDeclarado": "disponible",
+      "dependencias": [
+        { "articuloId": "INS-003", "cantidad": 1 },
+        { "articuloId": "INS-005", "cantidad": 1 }
+      ],
+      "compatibilidades": ["EMP-002", "EMP-004"]
+    },
+    {
+      "id": "PAS-002",
+      "nombre": "Croissant de Almendra",
+      "descripcion": "Masa hojaldrada con mantequilla y crema de almendras.",
+      "categoria": "Pastelería",
+      "tipo": "kit",
+      "costoUnitario": 0,
+      "stockDisponible": 0,
+      "stockMinimo": 6,
+      "estadoDeclarado": "sin_stock",
+      "dependencias": [
+        { "articuloId": "INS-003", "cantidad": 1 },
+        { "articuloId": "INS-004", "cantidad": 1 }
+      ],
+      "compatibilidades": ["EMP-002", "EMP-004"]
+    },
+    {
+      "id": "PAS-003",
+      "nombre": "Roll de Canela Glaseado",
+      "descripcion": "Bollo horneado con canela, mantequilla y glaseado suave.",
+      "categoria": "Pastelería",
+      "tipo": "kit",
+      "costoUnitario": 0,
+      "stockDisponible": 5,
+      "stockMinimo": 8,
+      "estadoDeclarado": "stock_bajo",
+      "dependencias": [
+        { "articuloId": "INS-003", "cantidad": 1 },
+        { "articuloId": "INS-004", "cantidad": 1 },
+        { "articuloId": "INS-007", "cantidad": 1 }
+      ],
+      "compatibilidades": ["EMP-004"]
+    },
+    {
+      "id": "PAS-004",
+      "nombre": "Galleta de Avena Artesanal",
+      "descripcion": "Galleta horneada individual lista para venta.",
+      "categoria": "Pastelería",
+      "tipo": "individual",
+      "costoUnitario": 1200,
+      "stockDisponible": 22,
+      "stockMinimo": 10,
+      "estadoDeclarado": "disponible",
+      "dependencias": [],
+      "compatibilidades": ["EMP-002"]
+    },
+    {
+      "id": "KIT-001",
+      "nombre": "Combo Café y Brownie",
+      "descripcion": "Promoción clásica de espresso doble más brownie artesanal.",
+      "categoria": "Kits y Combos",
+      "tipo": "kit",
+      "costoUnitario": 0,
+      "stockDisponible": 12,
+      "stockMinimo": 4,
+      "estadoDeclarado": "disponible",
+      "dependencias": [
+        { "articuloId": "BEB-001", "cantidad": 1 },
+        { "articuloId": "PAS-001", "cantidad": 1 },
+        { "articuloId": "EMP-002", "cantidad": 2 }
+      ],
+      "compatibilidades": ["EMP-004"]
+    },
+    {
+      "id": "KIT-002",
+      "nombre": "Desayuno Francés Completo",
+      "descripcion": "Combo matutino con espresso y dos croissants de almendra.",
+      "categoria": "Kits y Combos",
+      "tipo": "kit",
+      "costoUnitario": 0,
+      "stockDisponible": 6,
+      "stockMinimo": 3,
+      "estadoDeclarado": "disponible",
+      "dependencias": [
+        { "articuloId": "BEB-001", "cantidad": 1 },
+        { "articuloId": "PAS-002", "cantidad": 2 },
+        { "articuloId": "EMP-004", "cantidad": 1 }
+      ],
+      "compatibilidades": []
+    },
+    {
+      "id": "KIT-003",
+      "nombre": "Pack Matcha Zen",
+      "descripcion": "Combo saludable con matcha latte y galleta de avena.",
+      "categoria": "Kits y Combos",
+      "tipo": "kit",
+      "costoUnitario": 0,
+      "stockDisponible": 5,
+      "stockMinimo": 3,
+      "estadoDeclarado": "disponible",
+      "dependencias": [
+        { "articuloId": "BEB-003", "cantidad": 1 },
+        { "articuloId": "PAS-004", "cantidad": 1 }
+      ],
+      "compatibilidades": ["EMP-004"]
+    },
+    {
+      "id": "KIT-004",
+      "nombre": "Combo Brunch Premium",
+      "descripcion": "Paquete especial que incluye caja degustación dulce y bebidas.",
+      "categoria": "Kits y Combos",
+      "tipo": "kit",
+      "costoUnitario": 0,
+      "stockDisponible": 4,
+      "stockMinimo": 2,
+      "estadoDeclarado": "disponible",
+      "dependencias": [
+        { "articuloId": "KIT-005", "cantidad": 1 },
+        { "articuloId": "BEB-001", "cantidad": 2 }
+      ],
+      "compatibilidades": []
+    },
+    {
+      "id": "KIT-005",
+      "nombre": "Caja Degustación Dulce",
+      "descripcion": "Selección de pastelería con referencia circular hacia Combo Brunch.",
+      "categoria": "Kits y Combos",
+      "tipo": "kit",
+      "costoUnitario": 0,
+      "stockDisponible": 4,
+      "stockMinimo": 2,
+      "estadoDeclarado": "disponible",
+      "dependencias": [
+        { "articuloId": "KIT-004", "cantidad": 1 },
+        { "articuloId": "PAS-001", "cantidad": 2 }
+      ],
+      "compatibilidades": ["EMP-004"]
+    },
+    {
+      "id": "KIT-006",
+      "nombre": "Estación Cafetería Corporativa Completa",
+      "descripcion": "Paquete institucional de alto valor diseñado para oficinas y eventos empresariales de hasta 150 personas, incluye suministro mensual de granos de especialidad, empaques térmicos completos, selección de pastelería fresca y reposición prioritaria; este registro sirve además para validar el comportamiento visual y numérico de costos extremos y textos extensos en la consola.",
+      "categoria": "Kits y Combos",
+      "tipo": "kit",
+      "costoUnitario": 1850000,
+      "stockDisponible": 1,
+      "stockMinimo": 1,
+      "estadoDeclarado": "disponible",
+      "dependencias": [
+        { "articuloId": "INS-001", "cantidad": 10 },
+        { "articuloId": "EMP-001", "cantidad": 100 }
+      ],
+      "compatibilidades": ["EMP-003", "EMP-004"]
+    }
+  ]
+}
